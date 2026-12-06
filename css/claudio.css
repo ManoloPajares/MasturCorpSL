@@ -1,5 +1,5 @@
 /* ---- Claudio: asistente de IA ---- */
-#chat{z-index:2000000}
+#chat{z-index:2000000;bottom:64px}
 #chatBox.ia{width:min(800px,94vw);height:min(660px,82vh)}
 #chatBox{grid-template-rows:minmax(0,1fr)}
 #chatBox main:not(#iaMain){min-height:0}
@@ -45,9 +45,9 @@
 .card>.ia-root{overflow:hidden;font-size:14px}
 
 /* Botón y ventana flotantes (resto de páginas) */
-#claudioFab{position:fixed;right:16px;bottom:16px;z-index:2000000;border-radius:999px;padding:10px 16px;box-shadow:0 2px 10px #0004}
+#claudioFab{position:fixed;right:16px;bottom:64px;z-index:2000000;border-radius:999px;padding:10px 16px;box-shadow:0 2px 10px #0004}
 #claudioFab.on{background:var(--ac2)}
-#claudioPanel{position:fixed;right:16px;bottom:64px;z-index:2000000;width:min(420px,94vw);height:min(600px,78vh);display:flex;flex-direction:column;background:var(--sf);border:1px solid var(--ln);border-radius:12px;overflow:hidden;box-shadow:0 8px 30px #0005}
+#claudioPanel{position:fixed;right:16px;bottom:112px;z-index:2000000;width:min(420px,94vw);height:min(600px,78vh);display:flex;flex-direction:column;background:var(--sf);border:1px solid var(--ln);border-radius:12px;overflow:hidden;box-shadow:0 8px 30px #0005}
 #claudioPanel[hidden]{display:none}
 .ia-top{display:flex;justify-content:space-between;align-items:center;padding:6px 10px;border-bottom:1px solid var(--ln)}
 .ia-top button{padding:2px 9px}
