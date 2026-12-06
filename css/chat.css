@@ -1,0 +1,24 @@
+/* ============ Chat: estilo minimalista ============ */
+#chatBtn{display:inline-flex;align-items:center;gap:.5em;border-radius:999px;padding:10px 18px;box-shadow:0 4px 14px #0003}
+#chatBox{grid-template-columns:172px 1fr;border-radius:14px;box-shadow:0 12px 40px #0004}
+#chatBox.ia{grid-template-columns:172px 1fr}
+
+/* Lista de salas */
+#rooms{background:var(--bg);padding:8px;gap:2px;scrollbar-width:thin}
+#rooms a{display:flex;align-items:center;gap:.55em;padding:7px 10px;border-radius:8px;font-size:14px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#rooms a:hover{background:var(--ln)}
+#rooms a.on{background:var(--ln);font-weight:600}
+#rooms a .hs{width:1.1em;text-align:center;color:var(--mut);flex:none}
+#rooms a#iaLink{border-top:0;margin-top:6px;padding-top:7px;background:color-mix(in srgb,var(--ac2) 12%,transparent)}
+#rooms a#iaLink.on{background:color-mix(in srgb,var(--ac2) 24%,transparent)}
+#rooms #nr{margin-top:6px;border-radius:8px;font-size:13px}
+
+/* Mensajes */
+#msgs{padding:14px;scrollbar-width:thin}
+.m{margin-bottom:12px;gap:10px}
+.m .ma{width:30px;height:30px}
+.m b{color:var(--ink);font-weight:600}
+.m small{color:var(--mut);font-size:12px}
+#msgForm{padding:10px;gap:8px;background:var(--sf)}
+#msgForm input{border-radius:10px}
+#msgForm button{border-radius:10px}

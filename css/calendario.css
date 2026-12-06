@@ -1,0 +1,47 @@
+/* ---- Selector de color (formulario de eventos) ---- */
+.cp{display:grid;gap:4px;color:var(--mut)}
+.sw{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.swb{width:26px;height:26px;border-radius:50%;padding:0;border:2px solid transparent;cursor:pointer}
+.swb.on{border-color:var(--ink);box-shadow:0 0 0 2px var(--sf) inset}
+.swc{width:34px;height:28px;padding:0;border:0;background:none;cursor:pointer}
+
+/* ---- Widget de calendario ---- */
+.cw{display:flex;flex-direction:column;gap:.5em}
+.cw-h{display:flex;align-items:center;gap:.4em}
+.cw-h b{flex:1;text-align:center;text-transform:capitalize}
+.card .cw-h button{padding:.15em .6em}
+.cw-g{display:grid;grid-template-columns:repeat(7,1fr);gap:.2em;text-align:center}
+.cw-g i{font-style:normal;color:var(--mut);font-size:.8em}
+.card .cw-d{background:transparent;color:var(--ink);padding:.2em 0 .1em;border:1px solid transparent;border-radius:.6em;display:flex;flex-direction:column;align-items:center;gap:.1em;min-height:2.6em}
+.card .cw-d:hover{background:var(--ln)}
+.card .cw-d.sel{background:var(--ln);border-color:var(--ac2)}
+.cw-d span{display:inline-block;min-width:1.7em;line-height:1.7em;border-radius:50%}
+.cw-d.hoy span{background:var(--ac);color:#fff;font-weight:700}
+.cw-d em{display:flex;gap:2px;font-style:normal;height:.5em;align-items:center}
+.cw-d u{width:.45em;height:.45em;border-radius:50%;display:block}
+.cw-d small{font-size:.6em;line-height:1;color:var(--mut)}
+.cw-t{display:flex;align-items:center;gap:.5em;justify-content:space-between;margin-top:.2em}
+.cw-t b{text-transform:capitalize}
+.cw-e{display:flex;justify-content:space-between;gap:.5em;border-left:.3em solid var(--c);background:var(--bg);border-radius:.5em;padding:.4em .6em;margin-top:.4em}
+.cw-e p{margin:.1em 0 0;color:var(--mut);font-size:.85em;white-space:pre-wrap;display:-webkit-box;-webkit-line-clamp:2;line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.cw-e span{display:flex;gap:.5em;align-items:flex-start} .cw-e a{cursor:pointer;color:var(--ac)}
+.cw-l{font-size:.85em;color:var(--ac2)}
+@media(prefers-reduced-motion:no-preference){.card .cw-d{transition:background .12s,transform .12s}.card .cw-d:hover{transform:scale(1.06)}}
+
+/* ---- Página de eventos globales (administración) ---- */
+a.back{color:var(--ink);text-decoration:none;padding:6px 10px;border:1px solid var(--ln);border-radius:8px}
+.eg-bar{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.eg-bar h3{min-width:11em;text-align:center;text-transform:capitalize}
+#evp{max-width:1100px;margin:0 auto;padding:16px}
+.eg{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.eg-w{color:var(--mut);text-align:center;font-size:.85em}
+.eg-d{min-height:110px;background:var(--sf);border:1px solid var(--ln);border-radius:10px;padding:6px;cursor:pointer;display:flex;flex-direction:column;gap:3px;overflow:hidden}
+.eg-d:hover{border-color:var(--ac2)} .eg-d.hoy{border-color:var(--ac);box-shadow:0 0 0 1px var(--ac) inset} .eg-d.over{background:var(--ln)}
+.eg-d .n{font-size:.85em;color:var(--mut)} .eg-d.hoy .n{color:var(--ac);font-weight:700}
+.eg-c{border-radius:6px;padding:2px 6px;font-size:.8em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:grab}
+.eg-m{font-size:.75em;color:var(--mut)}
+@media(max-width:700px){.eg-d{min-height:64px;padding:3px}.eg-c{font-size:0;height:8px;padding:0}}
+
+/* ---- Datos extra de los eventos (hora, tipo, lugar, enlace) ---- */
+.cw-m{display:block;color:var(--mut);font-size:.85em}
+.cw-lk{font-size:.85em;color:var(--ac2)}

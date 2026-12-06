@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MasturCorp · Creador de reseñas</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/claudio.css">
+<link rel="stylesheet" href="css/paginas.css">
+</head>
+<body>
+<header><a class="back" href="index.html"><svg class="ic" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>Panel</a><h2 id="ttl">Creador de reseñas</h2><span class="sp"></span><small id="cnt"></small></header>
+<main id="rs">
+  <div class="rs-s" id="edB" hidden><div class="rs-h"><span>Editando la reseña publicada <b id="edT"></b>. Al publicar se actualizará.</span><button type="button" class="g" id="edX">Descartar cambios</button></div></div>
+  <form id="rf" autocomplete="off" novalidate>
+    <section class="rs-s">
+      <h3>Datos de la reseña</h3>
+      <div class="rs-g">
+        <label>Nº de reseña (vacío = automático)<input name="num" id="f-num" inputmode="numeric" placeholder="Auto"></label>
+        <label>Fecha (vacío = hoy)<input name="fecha" type="date"></label>
+      </div>
+      <label>Nombre del juego *<input name="juego" required></label>
+      <label>Título de la reseña *<input name="titulo" required placeholder="¿Paja momentánea o GOTY?"></label>
+      <label>Introducción *<textarea name="intro" rows="5" required placeholder="Saludo y presentación del juego…"></textarea></label>
+    </section>
+
+    <div id="secs"></div>
+
+    <div class="rs-add">
+      <div><button type="button" id="addB" class="g">＋ Añadir apartado</button><button type="button" id="plant" class="g">Cargar plantilla habitual</button></div>
+      <div id="addP" class="chips" hidden></div>
+    </div>
+
+    <section class="rs-s">
+      <h3>Firma</h3>
+      <pre class="firma" id="firma"></pre>
+      <small>En Steam el nombre se centra solo dentro del recuadro.</small>
+      <label>Cierre (editable)<input name="cierre"></label>
+    </section>
+
+    <div class="rs-act">
+      <button type="button" id="prev" class="g">Vista previa</button>
+      <button type="button" id="pub">Publicar</button>
+      <button type="button" id="del" class="g peligro">Eliminar</button>
+    </div>
+  </form>
+</main>
+<datalist id="pl"></datalist>
+<dialog id="dlg"></dialog>
+
+<script src="js/config.js"></script>
+<script src="js/core.js"></script>
+<script src="js/claudio.js"></script>
+<script src="js/resena-texto.js"></script>
+<script src="js/resena.js"></script>
+</body>
+</html>

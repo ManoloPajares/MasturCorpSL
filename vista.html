@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MasturCorp · Vista ampliada</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/calendario.css">
+<style>a.back{color:var(--ink);text-decoration:none;padding:6px 10px;border:1px solid var(--ln);border-radius:8px}</style>
+</head>
+<body>
+<header>
+  <a class="back" href="index.html">← Volver al panel</a><h2 id="ttl"></h2><span class="sp"></span>
+  <button id="mas" hidden></button>
+</header>
+<main id="vm"><section class="card vista"><div id="vbox"><p class="mut">Cargando…</p></div></section></main>
+<dialog id="dlg"></dialog>
+
+<script src="js/config.js"></script>
+<script src="js/core.js"></script>
+<script src="js/calendario-comun.js"></script>
+<script src="js/calendario-widget.js"></script>
+<script src="js/steam.js"></script>
+<script src="js/notes.js"></script>
+<script src="js/vista.js"></script>
+</body>
+</html>

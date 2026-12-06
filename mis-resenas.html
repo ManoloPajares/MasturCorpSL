@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MasturCorp · Mis reseñas</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/claudio.css">
+<link rel="stylesheet" href="css/paginas.css">
+</head>
+<body>
+<header>
+  <a class="back" href="index.html"><svg class="ic" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>Panel</a><h2>Mis reseñas</h2><span class="sp"></span>
+  <input id="q" type="search" placeholder="Buscar…" aria-label="Buscar reseña">
+  <a class="nueva" href="resena.html"><svg class="ic" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Nueva</a>
+</header>
+<main id="mr">
+  <div class="mr-bar"><small id="res"></small><span class="sp"></span>
+    <select id="ord" aria-label="Ordenar"><option value="rec">Más recientes</option><option value="ant">Más antiguas</option><option value="nota">Mayor nota</option><option value="juego">Juego (A-Z)</option></select></div>
+  <div id="lista"><p class="mut">Cargando…</p></div>
+</main>
+<dialog id="dlg"></dialog>
+
+<script src="js/config.js"></script>
+<script src="js/core.js"></script>
+<script src="js/claudio.js"></script>
+<script src="js/mis-resenas.js"></script>
+</body>
+</html>

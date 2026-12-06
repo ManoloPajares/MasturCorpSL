@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MasturCorp · Eventos globales</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/calendario.css">
+</head>
+<body>
+<header><a class="back" href="index.html">← Volver al panel</a><h2>Eventos globales</h2></header>
+<main id="evp">
+  <div class="eg-bar">
+    <button class="g" id="prev" title="Mes anterior">‹</button><h3 id="mes"></h3><button class="g" id="next" title="Mes siguiente">›</button>
+    <button class="g" id="hoy">Hoy</button><span class="sp"></span><button id="nuevo">＋ Nuevo evento</button>
+  </div>
+  <div id="cal"><p class="mut">Cargando…</p></div>
+  <small>Pulsa un día para añadir un evento, pulsa un evento para editarlo o arrástralo a otro día para cambiarle la fecha. Aparecen en el calendario de todos los empleados.</small>
+</main>
+<dialog id="dlg"></dialog>
+
+<script src="js/config.js"></script>
+<script src="js/core.js"></script>
+<script src="js/calendario-comun.js"></script>
+<script src="js/eventos.js"></script>
+</body>
+</html>

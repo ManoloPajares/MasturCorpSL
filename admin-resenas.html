@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MasturCorp · Gestionar reseñas</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/paginas.css">
+</head>
+<body>
+<header>
+  <a class="back" href="index.html"><svg class="ic" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>Panel</a><h2>Gestionar reseñas</h2><span class="sp"></span>
+  <input id="q" type="search" placeholder="Buscar…" aria-label="Buscar reseña">
+</header>
+<main id="ar">
+  <div class="mr-bar"><small id="res"></small><span class="sp"></span>
+    <select id="fa" aria-label="Autor"><option value="">Todos los autores</option></select>
+    <select id="fe" aria-label="Estado">
+      <option value="">Todos los estados</option><option value="publicada">Publicadas</option><option value="pend">Pendientes (sin publicar)</option>
+      <option>No empezado</option><option>Empezado</option><option>A medias</option><option>Casi terminado</option><option>Por publicar</option>
+    </select>
+    <select id="ord" aria-label="Ordenar"><option value="rec">Más recientes</option><option value="ant">Más antiguas</option><option value="nota">Mayor nota</option><option value="juego">Juego (A-Z)</option><option value="autor">Autor (A-Z)</option></select></div>
+  <div id="lista"><p class="mut">Cargando…</p></div>
+</main>
+<dialog id="dlg"></dialog>
+
+<script src="js/config.js"></script>
+<script src="js/core.js"></script>
+<script src="js/admin-resenas.js"></script>
+</body>
+</html>
