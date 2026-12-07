@@ -22,3 +22,18 @@
 #msgForm{padding:10px;gap:8px;background:var(--sf)}
 #msgForm input{border-radius:10px}
 #msgForm button{border-radius:10px}
+
+/* ---- Botón del chat movible ---- */
+#chat{display:block!important}
+#chat #chatBox{position:absolute;bottom:calc(100% + 8px);right:0}
+#chat.abajo #chatBox{bottom:auto;top:calc(100% + 8px)}
+#chat.izq #chatBox{right:auto;left:0}
+#chat.libre{left:var(--cx)!important;top:var(--cy)!important;right:auto!important;bottom:auto!important}
+#chat.enBarra{top:68px!important;right:16px!important;bottom:auto!important;left:auto!important}
+#chat.enBarra #chatBox{position:static}
+#chatSlot{display:inline-flex;align-items:center}
+#chatSlot:empty{display:none}
+header #chatBtn{padding:6px 14px;border-radius:10px;box-shadow:none}
+.edit #chatBtn{outline:2px dashed var(--ac2);outline-offset:3px;cursor:grab;touch-action:none}
+#chatBtn.arrastrando{position:fixed;z-index:2000002;margin:0;cursor:grabbing;box-shadow:0 8px 24px #0005}
+header.drop{background:color-mix(in srgb,var(--ac2) 12%,var(--sf));box-shadow:inset 0 -3px 0 var(--ac2)}
