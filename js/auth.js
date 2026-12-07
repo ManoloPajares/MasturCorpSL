@@ -12,7 +12,8 @@ async function boot(){
     $('#login').hidden=false;return}
   me=data;layout=fixLayout(me.layout||DEF);
   await loadUsers();
-  $('#login').hidden=true;$('#app').hidden=false;$('#navAdmin').hidden=!isAdmin();head();renderGrid();loadRooms();
+  $('#login').hidden=true;$('#app').hidden=false;$('#navAdmin').hidden=!isAdmin();$('#navAnun').hidden=!canAnuncios();head();renderGrid();loadRooms();
+  if(typeof mostrarAnuncio=='function')setTimeout(mostrarAnuncio,600);
 }
 async function loadUsers(){const {data}=await sb.from('profiles').select('*').order('username');users={};(data||[]).forEach(u=>users[u.id]=u)}
 function head(){$('#who').textContent=me.username;$('#av').src=me.avatar_url||ini(me.username)}

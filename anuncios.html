@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MasturCorp · Tablón de anuncios</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/paginas.css">
+<link rel="stylesheet" href="css/anuncios.css">
+</head>
+<body>
+<header>
+  <a class="back" href="index.html"><svg class="ic" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>Panel</a><h2>Tablón de anuncios</h2><span class="sp"></span>
+  <input id="q" type="search" placeholder="Buscar…" aria-label="Buscar anuncio">
+</header>
+<main id="tb">
+  <div class="mr-bar"><small id="res"></small><span class="sp"></span>
+    <select id="ft" aria-label="Tipo"><option value="">Todos los tipos</option></select></div>
+  <div id="lista"><p class="mut">Cargando…</p></div>
+</main>
+<dialog id="dlg"></dialog>
+
+<script src="js/config.js"></script>
+<script src="js/core.js"></script>
+<script src="js/anuncios-comun.js"></script>
+<script src="js/anuncios.js"></script>
+</body>
+</html>

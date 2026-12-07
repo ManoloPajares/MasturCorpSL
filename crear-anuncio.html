@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MasturCorp · Crear anuncio</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/paginas.css">
+<link rel="stylesheet" href="css/anuncios.css">
+</head>
+<body>
+<header><a class="back" href="index.html"><svg class="ic" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>Panel</a><h2 id="ttl">Crear anuncio</h2></header>
+<main id="rs">
+  <form id="af" autocomplete="off" novalidate>
+    <section class="rs-s">
+      <h3>Datos del anuncio</h3>
+      <label>Título *<input name="titulo" required maxlength="120" placeholder="Novedades de la versión…"></label>
+      <div class="rs-g">
+        <label>Tipo<select name="tipo"></select></label>
+        <label>Versión (vacío = automática)<input name="version" maxlength="30" placeholder="Auto"></label>
+      </div>
+      <label>Si la versión es automática, subir<select name="bump"><option value="parche">Parche (1.2.3 → 1.2.4)</option><option value="menor">Menor (1.2.3 → 1.3.0)</option><option value="mayor">Mayor (1.2.3 → 2.0.0)</option></select></label>
+      <small id="vauto"></small>
+      <label>Resumen (es lo que se ve en el pop-up)<textarea name="resumen" rows="2" maxlength="300" placeholder="Una o dos frases"></textarea></label>
+    </section>
+    <section class="rs-s"><h3>Descripción</h3>
+      <textarea name="descripcion" rows="8" placeholder="Detalles completos del anuncio. Los saltos de línea se respetan."></textarea></section>
+    <section class="rs-s"><h3>Lista de cambios</h3>
+      <div id="cams" class="rs-s" style="padding:0;margin:0;border:0"></div>
+      <div><button type="button" class="g" id="addC">＋ Añadir cambio</button></div></section>
+    <section class="rs-s"><h3>Extras</h3>
+      <label>Nota o problemas conocidos (opcional)<textarea name="nota" rows="2"></textarea></label>
+      <label>Imagen de cabecera (enlace, opcional)<input name="imagen" maxlength="400" placeholder="https://…"></label>
+      <div class="rs-g">
+        <label>Enlace (opcional)<input name="enlace" maxlength="400" placeholder="https://…"></label>
+        <label>Texto del enlace<input name="enlace_texto" maxlength="60" placeholder="Más información"></label>
+      </div></section>
+    <section class="rs-s"><h3>Opciones</h3>
+      <label class="an-ck"><input type="checkbox" name="popup" checked> Mostrar pop-up a los empleados (una sola vez)</label>
+      <label class="an-ck"><input type="checkbox" name="importante"> Marcar como importante</label></section>
+    <small id="em"></small>
+    <div class="rs-act">
+      <button type="button" id="prev" class="g">Vista previa</button>
+      <button type="button" id="bor" class="g">Guardar borrador</button>
+      <button type="button" id="pub">Publicar</button>
+    </div>
+  </form>
+</main>
+<dialog id="dlg"></dialog>
+
+<script src="js/config.js"></script>
+<script src="js/core.js"></script>
+<script src="js/anuncios-comun.js"></script>
+<script src="js/crear-anuncio.js"></script>
+</body>
+</html>
