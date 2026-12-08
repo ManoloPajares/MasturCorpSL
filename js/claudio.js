@@ -76,7 +76,7 @@ const avisar = t => { if (typeof emit === 'function') emit(t); };   // refresca 
 const PAGINAS = {
   panel: ['Panel', 'index.html'], ranking: ['Clasificación', 'ranking.html'], plantilla: ['Plantilla', 'directorio.html'],
   crear_resena: ['Creador de reseñas', 'resena.html'], mis_resenas: ['Mis reseñas', 'mis-resenas.html'], publicadas: ['Reseñas publicadas', 'publicadas.html'],
-  calendario: ['Calendario', 'vista.html?w=cal'], notas: ['Notas', 'vista.html?w=notes'], steam18: ['Steam +18', 'vista.html?w=nov'],
+  calendario: ['Calendario', 'vista.html?w=cal'], notas: ['Notas', 'vista.html?w=notes'], steam18: ['Steam +18', 'vista.html?w=nov'], tierlists: ['Tierlists', 'tierlists.html'],
   eventos_globales: ['Eventos globales', 'eventos.html', 'g'], gestionar_resenas: ['Gestionar reseñas', 'admin-resenas.html', 'a'], empleados: ['Empleados', 'empleados.html', 'a']};
 const CAMPOS_EV = { title: 'título', date: 'fecha', hora: 'hora', hora_fin: 'hora de fin', tipo: 'tipo', lugar: 'lugar', enlace: 'enlace', description: 'descripción', color: 'color' };
 
@@ -249,6 +249,7 @@ async function opResena(a) {
 }
 
 function opIr(a) {
+  if (a.pagina == 'tierlist' && /^[\w-]{8,64}$/.test(String(a.id ?? ''))) return { enlace: { nombre: 'Tierlist', href: 'tierlist.html?id=' + a.id } };
   const p = PAGINAS[a.pagina];
   if (!p) return { no: 'Página desconocida: ' + tx(a.pagina, 30) };
   if ((p[2] == 'g' && !puedeGlobal()) || (p[2] == 'a' && !esAdmin())) return { no: 'No tienes acceso a «' + p[0] + '»' };
@@ -448,6 +449,7 @@ function montar(root) {
             setMsg(el, 'assistant', full); if (abajo) msgs.scrollTop = 1e9;   // solo sigue el texto si estás al final
           } else if (ev.t == 's') { if (!full) setMsg(el, 'assistant', '🔎 ' + ev.v); }   // estado de las herramientas
           else if (ev.t == 'error') throw new Error(ev.v);
+          else if (ev.t == 'tierlist') dispatchEvent(new CustomEvent('claudio:tierlist', { detail: ev.v }));
         }
       }
       if (!full) setMsg(el, 'assistant', '(sin respuesta)');

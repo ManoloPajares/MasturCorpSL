@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MasturCorp · Tierlist</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/claudio.css">
+<link rel="stylesheet" href="css/paginas.css">
+<link rel="stylesheet" href="css/tierlist.css">
+</head>
+<body>
+<header>
+  <a class="back" href="tierlists.html"><svg class="ic" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>Tierlists</a><h2 id="ttl">Tierlist</h2><span class="sp"></span>
+  <small id="st"></small><button type="button" class="g" id="dl">Descargar imagen</button><button type="button" class="g" id="edBtn" hidden>Editar</button><button type="button" id="sv" hidden>Guardar</button>
+</header>
+<main id="tlm">
+  <div id="meta"></div><div id="bar"></div>
+  <div id="tlroot"><p class="mut">Cargando…</p></div>
+  <input type="file" id="fi" accept="image/*" multiple hidden>
+</main>
+<dialog id="dlg"></dialog>
+
+<script src="js/config.js"></script>
+<script src="js/core.js"></script>
+<script src="js/notif.js"></script>
+<script src="js/claudio.js"></script>
+<script src="js/tierlist-comun.js"></script>
+<script src="js/tierlist.js"></script>
+</body>
+</html>
