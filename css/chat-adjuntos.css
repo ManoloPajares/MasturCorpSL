@@ -1,0 +1,20 @@
+/* ---- Adjuntos ---- */
+#msgForm .ib{padding:6px 9px;border-radius:10px;flex:none}
+#attList{display:flex;flex-wrap:wrap;gap:6px;padding:8px 10px 0;border-top:1px solid var(--ln);background:var(--sf)}
+#attList[hidden]{display:none}
+.att{display:flex;align-items:center;gap:6px;max-width:100%;padding:3px 4px 3px 4px;border:1px solid var(--ln);border-radius:8px;background:var(--bg);font-size:12px}
+.att img{width:28px;height:28px;object-fit:cover;border-radius:5px}
+.att>.ic{margin:0 4px}
+.att span{max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.att small{color:var(--mut)}
+.att button{padding:0 6px;border-radius:6px;font-size:12px;line-height:1.5;background:transparent;color:var(--mut);border:0}
+#chatBox.soltar{outline:2px dashed var(--ac2);outline-offset:-6px}
+.adj{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.m .adj-i{display:block;max-width:min(240px,100%);max-height:200px;width:auto;height:auto;min-width:48px;min-height:48px;border-radius:8px;cursor:zoom-in;background:var(--bg);border:1px solid var(--ln);object-fit:cover}
+.adj-f{display:inline-flex;align-items:center;gap:.5em;max-width:260px;padding:6px 10px;border:1px solid var(--ln);border-radius:8px;background:var(--bg);color:var(--ink);font-size:13px;cursor:pointer}
+.adj-f:hover{border-color:var(--ac2)}
+.adj-f span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.adj-f small{color:var(--mut);margin:0;flex:none}
+dialog.adj-dlg[open]{width:min(960px,96vw);padding:14px}
+.adj-big{display:block;max-width:100%;max-height:74vh;margin:0 auto;border-radius:8px}
+.adj-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;overflow-wrap:anywhere}
