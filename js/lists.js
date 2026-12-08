@@ -12,14 +12,22 @@ ACT.pend=()=>{
 
 const ESTADOS=['No empezado','Empezado','A medias','Casi terminado','Por publicar'];
 B.pend=box=>{
+  const KEY='pend_abiertos';
+  let abiertos;try{abiertos=new Set(JSON.parse(localStorage[KEY]||'null')||[me.id])}catch{abiertos=new Set([me.id])}
+  const guarda=()=>{try{localStorage[KEY]=JSON.stringify([...abiertos])}catch{}};
+  const fila=r=>`<div class="rv${r.url?' lk':''}" data-u="${esc(r.url||'')}"><b>${esc(r.game)}</b>${r.body?`<p>${esc(r.body)}</p>`:''}
+      <select data-st="${r.id}" title="Estado de la reseña">${ESTADOS.map(s=>`<option${(r.status||ESTADOS[0])==s?' selected':''}>${s}</option>`).join('')}</select>
+      <span><a data-ok="${r.id}" title="Marcar como publicada">✓</a>${r.author==me.id||isAdmin()?`<a data-del="${r.id}" title="Eliminar">✕</a>`:''}</span></div>`;
+  const nombre=k=>k=='none'?'Sin autor':(users[k]?.username||'(desconocido)');
   const load=async()=>{
     const {data}=await sb.from('reviews').select('id,game,body,url,author,status')
       .or('status.is.null,status.neq.publicada').order('created_at',{ascending:false});
-    box.innerHTML=(data||[]).map(r=>`<div class="rv${r.url?' lk':''}" data-u="${esc(r.url||'')}"><b>${esc(r.game)}</b>${r.body?`<p>${esc(r.body)}</p>`:''}
-      <select data-st="${r.id}" title="Estado de la reseña">${ESTADOS.map(s=>`<option${(r.status||ESTADOS[0])==s?' selected':''}>${s}</option>`).join('')}</select>
-      <span><a data-ok="${r.id}" title="Marcar como publicada">✓</a>${r.author==me.id||isAdmin()?`<a data-del="${r.id}" title="Eliminar">✕</a>`:''}</span></div>`).join('')};
+    const g={};(data||[]).forEach(r=>(g[r.author||'none']??=[]).push(r));
+    const keys=Object.keys(g).sort((a,b)=>a==me.id?-1:b==me.id?1:a=='none'?1:b=='none'?-1:nombre(a).localeCompare(nombre(b),'es'));
+    box.innerHTML=keys.map(k=>`<details class="pg" data-k="${k}"${abiertos.has(k)?' open':''}><summary><b>${esc(nombre(k))}</b>${k==me.id?' <small>(tú)</small>':''}<span class="pgn">${g[k].length}</span></summary>${g[k].map(fila).join('')}</details>`).join('')
+      ||'<p class="mut">No hay reseñas pendientes.</p>'};
   box.onclick=async e=>{const t=e.target;
-    if(t.closest('select'))return;                       // el desplegable no abre la URL
+    if(t.closest('select,summary'))return;               // el desplegable y la cabecera del grupo no abren la URL
     if(t.dataset.ok){const {data,error}=await sb.from('reviews').update({status:'publicada'}).eq('id',t.dataset.ok).select('id');
       if(error||!data?.length)alert('No se pudo marcar como publicada: '+(error?.message||'Supabase no permite modificar esta reseña.'));
       load();emit('pub')}
@@ -28,6 +36,9 @@ B.pend=box=>{
   box.onchange=async e=>{const t=e.target;if(!t.dataset.st)return;
     const {data,error}=await sb.from('reviews').update({status:t.value}).eq('id',t.dataset.st).select('id');
     if(error||!data?.length){alert('No se pudo cambiar el estado: '+(error?.message||'Supabase no permite modificar esta reseña (falta una política de UPDATE en la tabla reviews).'));load()}};
+  // El evento «toggle» no burbujea: se escucha en fase de captura
+  box.addEventListener('toggle',e=>{const d=e.target;if(!d.dataset?.k)return;
+    d.open?abiertos.add(d.dataset.k):abiertos.delete(d.dataset.k);guarda()},true);
   onData('pend',box,load);load()};
 
 // Reseñas publicadas: todas las que están marcadas como publicadas en la base de datos
