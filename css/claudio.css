@@ -63,3 +63,5 @@
 #rooms a .nl{margin-left:auto;flex:none}
 #chatBtn{position:relative}
 #chatBtn .nl{position:absolute;top:-7px;right:-5px;box-shadow:0 0 0 2px var(--bg)}
+.ia-fchip{display:inline-flex;align-items:center;gap:.4em;max-width:100%;padding:3px 9px;border:1px solid var(--ln);border-radius:8px;background:var(--bg);font-size:12px;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ia-fchip small{color:var(--mut)}
