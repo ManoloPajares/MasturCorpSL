@@ -45,6 +45,20 @@ const redu = (file, max = 1280) => new Promise((ok, ko) => {
   im.onerror = () => ko(new Error('Imagen no válida')); im.src = u;
 });
 
+// ---- Archivos adjuntos (cualquier tipo). Se guardan en memoria y solo se suben al chat si el empleado confirma un mensaje que los lleva ----
+const ADJ_MAX = 10 * 1024 * 1024, ADJ_N = 5, ADJ_BLOQ = /\.(exe|bat|cmd|com|scr|msi|vbs|ps1|jar|dll)$/i;
+const ADJ_TXT = /\.(txt|md|csv|tsv|json|xml|html?|log|srt|ya?ml|ini|css|js|ts|sql)$/i;
+const ADJ_REG = new Map();      // id -> { file }  (se pierde al recargar la página)
+const adjTam = n => n < 1024 ? n + ' B' : n < 1048576 ? Math.round(n / 1024) + ' KB' : (n / 1048576).toFixed(1) + ' MB';
+const adjSeguro = n => String(n).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\w.-]+/g, '_').slice(-80) || 'archivo';
+const adjLeer = f => new Promise((ok, ko) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.onerror = () => ko(new Error('No se pudo leer ' + f.name)); r.readAsDataURL(f); });
+async function adjSubir(f, sala) {
+  const p = `${sala}/${crypto.randomUUID()}-${adjSeguro(f.name)}`;
+  const { error } = await sb.storage.from('chat-files').upload(p, f, { contentType: f.type || 'application/octet-stream' });
+  if (error) throw new Error(`«${f.name}»: ${error.message}` + (/row-level|not found|bucket/i.test(error.message) ? ' (¿has ejecutado sql/chat-adjuntos.sql en Supabase?)' : ''));
+  return { p, n: f.name.slice(0, 120), t: f.type || 'application/octet-stream', s: f.size };
+}
+
 // =====================================================================
 //  ACCIONES GENERALES (valen en cualquier página)
 // =====================================================================
@@ -167,7 +181,9 @@ async function opEventoBorrar(a) {
 
 async function opMensaje(a) {
   const texto = tx(a.texto, 2000);
-  if (!texto) return { no: 'Mensaje vacío' };
+  const ids = (Array.isArray(a.adjuntos) ? a.adjuntos : []).map(String).slice(0, ADJ_N);
+  const fich = ids.map(id => ADJ_REG.get(id)).filter(Boolean), perdidos = ids.length - fich.length;
+  if (!texto && !fich.length) return { no: perdidos ? 'Esos archivos ya no están disponibles (se pierden al recargar la página): vuelve a adjuntarlos' : 'Mensaje vacío' };
   let dest;
   if (a.sala) {
     const { data, error } = await sb.from('rooms').select('id,name');
@@ -183,17 +199,21 @@ async function opMensaje(a) {
     if (r.v.id == me.id) return { no: 'No puedes enviarte un mensaje a ti mismo' };
     dest = { id: r.v.id, nombre: r.v.username };
   }
-  return { tarjeta: { titulo: '✉️ Mensaje para ' + (dest.grupo ? 'el chat «' + dest.nombre + '»' : dest.nombre), lineas: ['Se enviará con tu nombre. Puedes editarlo antes de enviarlo.'], editable: texto, ok: 'Enviar mensaje',
+  return { tarjeta: { titulo: '✉️ Mensaje para ' + (dest.grupo ? 'el chat «' + dest.nombre + '»' : dest.nombre), lineas: ['Se enviará con tu nombre. Puedes editarlo antes de enviarlo.', fich.length ? '📎 Se enviará' + (fich.length == 1 ? ' 1 archivo: ' : 'n ' + fich.length + ' archivos: ') + fich.map(x => x.file.name).join(', ') : null, perdidos ? '⚠ ' + perdidos + ' archivo(s) ya no están disponibles y no se enviarán (adjúntalos de nuevo).' : null], editable: texto, ok: 'Enviar mensaje',
     run: async txt => {
-      txt = tx(txt, 2000); if (!txt) throw new Error('El mensaje está vacío');
+      txt = tx(txt, 2000); if (!txt && !fich.length) throw new Error('El mensaje está vacío');
       let sala = dest.sala;
       if (!sala) {
         const { data, error } = await sb.rpc('chat_directo', { otro: dest.id });
         if (error || !data) throw new Error((error?.message || 'respuesta vacía') + ' (¿has ejecutado chat-directo.sql en Supabase?)');
         sala = data;
       }
-      const { error } = await sb.from('messages').insert({ room_id: sala, content: txt });
-      if (error) throw new Error(error.message);
+      const adj = [];
+      try { for (const f of fich) adj.push(await adjSubir(f.file, sala)); }
+      catch (x) { if (adj.length) sb.storage.from('chat-files').remove(adj.map(y => y.p)); throw x; }
+      const fila = { room_id: sala, content: txt }; if (adj.length) fila.adjuntos = adj;
+      const { error } = await sb.from('messages').insert(fila);
+      if (error) { if (adj.length) sb.storage.from('chat-files').remove(adj.map(y => y.p)); throw new Error(error.message + (adj.length ? ' (¿has ejecutado sql/chat-adjuntos.sql en Supabase?)' : '')); }
       return 'Mensaje enviado a ' + (dest.grupo ? 'el chat «' + dest.nombre + '»' : dest.nombre) + ' ✔';
     } } };
 }
@@ -291,12 +311,12 @@ function montar(root) {
   root.innerHTML = `<div class="ia-bar"><select class="ia-sel" title="Conversación"></select>
       <button type="button" class="g ia-new" title="Nueva conversación">＋</button><button type="button" class="g ia-del" title="Borrar conversación">🗑</button></div>
     <div class="ia-msgs"></div><div class="ia-sug"></div><div class="ia-imgs"></div>
-    <form class="ia-form"><button type="button" class="g ia-att" title="Adjuntar imagen">📎</button>
+    <form class="ia-form"><button type="button" class="g ia-att" title="Adjuntar archivos o imágenes">📎</button>
       <textarea class="ia-in" rows="1" placeholder="Escríbele a Claudio…"></textarea><button class="ia-send">Enviar</button>
-      <input type="file" class="ia-file" accept="image/*" multiple hidden></form>`;
+      <input type="file" class="ia-file" multiple hidden></form>`;
   const q = s => root.querySelector(s);
   const sel = q('.ia-sel'), msgs = q('.ia-msgs'), sug = q('.ia-sug'), imgsBox = q('.ia-imgs'), inp = q('.ia-in'), sendBtn = q('.ia-send'), file = q('.ia-file');
-  const st = { conv: null, busy: false, imgs: [] };
+  const st = { conv: null, busy: false, adj: [] };
   const P = () => window.ClaudioPagina;
 
   const setMsg = (d, role, text, n) => {
@@ -323,11 +343,17 @@ function montar(root) {
     const l = P()?.sugerencias || [];
     sug.innerHTML = l.map((t, i) => `<button type="button" class="g" data-s="${i}">${esc(t)}</button>`).join('');
   };
-  const verImgs = () => { imgsBox.innerHTML = st.imgs.map((u, i) => `<img src="${u}" data-i="${i}" title="Quitar" alt="Adjunto ${i + 1}">`).join(''); };
+  const verImgs = () => { imgsBox.innerHTML = st.adj.map((a, i) => a.img
+    ? `<img src="${a.img}" data-i="${i}" title="Quitar ${esc(a.file.name)}" alt="${esc(a.file.name)}">`
+    : `<span class="ia-fchip" data-i="${i}" title="Quitar">📄 ${esc(a.file.name)} <small>${adjTam(a.file.size)}</small> ✕</span>`).join(''); };
   const addImgs = async files => {
     for (const f of files) {
-      if (st.imgs.length >= 4) { alert('Máximo 4 imágenes por mensaje.'); break; }
-      try { st.imgs.push(await redu(f)); } catch (x) { alert(x.message); }
+      if (st.adj.length >= ADJ_N) { alert('Máximo ' + ADJ_N + ' archivos por mensaje.'); break; }
+      if (!f.size) { alert('«' + f.name + '» está vacío.'); continue; }
+      if (f.size > ADJ_MAX) { alert('«' + f.name + '» pesa más de 10 MB.'); continue; }
+      if (ADJ_BLOQ.test(f.name)) { alert('«' + f.name + '»: este tipo de archivo no se puede enviar.'); continue; }
+      const esImg = /^image\/(jpeg|png|webp|gif)$/.test(f.type);
+      try { st.adj.push({ id: Math.random().toString(36).slice(2, 6), file: f, img: esImg ? await redu(f) : null }); } catch (x) { alert(x.message); }
     }
     verImgs();
   };
@@ -380,24 +406,34 @@ function montar(root) {
 
   const enviar = async (forzado) => {
     const txt = (forzado ?? inp.value).trim();
-    if ((!txt && !st.imgs.length) || st.busy) return;
+    if ((!txt && !st.adj.length) || st.busy) return;
     st.busy = true; sendBtn.disabled = true;
-    const imgs = st.imgs.splice(0); verImgs(); inp.value = ''; inp.style.height = 'auto';
+    const adj = st.adj.splice(0); verImgs(); inp.value = ''; inp.style.height = 'auto';
+    adj.forEach(a => ADJ_REG.set(a.id, { file: a.file }));
+    const notas = adj.map(a => `[Archivo adjunto id=${a.id}: ${a.file.name} (${adjTam(a.file.size)})]`).join('\n');
+    const msgTxt = [txt, notas].filter(Boolean).join('\n');
     let el = null;
     try {
       if (!st.conv) {
-        const { data, error } = await sb.from('ai_conversations').insert({ title: (txt || 'Imagen').slice(0, 50) }).select('id').single();
+        const { data, error } = await sb.from('ai_conversations').insert({ title: (txt || 'Archivo').slice(0, 50) }).select('id').single();
         if (error) throw new Error('No se pudo crear la conversación: ' + error.message);
         st.conv = data.id; try { localStorage.claudio_conv = st.conv; } catch { /* sin almacenamiento */ }
         await lista();
       }
       if (msgs.querySelector(':scope>p')) msgs.innerHTML = '';
-      add('user', txt || '(imagen)', imgs.length);
+      add('user', msgTxt, 0);
       el = add('assistant', '…');
+      // Lo que Claudio puede leer: imágenes (visión), PDF y archivos de texto. Del resto solo conoce el nombre.
+      const textos = [], pdfs = [];
+      for (const a of adj) {
+        if (a.img) continue;
+        if (textos.length < 3 && (ADJ_TXT.test(a.file.name) || /^text\//.test(a.file.type))) textos.push({ id: a.id, nombre: a.file.name, texto: (await a.file.text()).slice(0, 30000) });
+        else if (pdfs.length < 2 && a.file.type == 'application/pdf' && a.file.size <= 5 * 1024 * 1024) pdfs.push({ id: a.id, nombre: a.file.name, data: await adjLeer(a.file) });
+      }
       const { data: { session } } = await sb.auth.getSession();
       const r = await fetch(URL_ + '/functions/v1/claude', {
         method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + session.access_token, apikey: KEY },
-        body: JSON.stringify({ conversation_id: st.conv, message: txt, images: imgs.map(u => ({ media_type: 'image/jpeg', data: u.split(',')[1] })), contexto: contexto() }),
+        body: JSON.stringify({ conversation_id: st.conv, message: msgTxt, images: adj.filter(a => a.img).map(a => ({ media_type: 'image/jpeg', data: a.img.split(',')[1] })), textos, pdfs, contexto: contexto() }),
       });
       if (!r.ok || !r.body) { const j = await r.json().catch(() => null); throw new Error(j?.error || 'Error HTTP ' + r.status + (r.status == 404 ? ' (la función «claude» no existe en Supabase)' : '')); }
       const rd = r.body.getReader(), dec = new TextDecoder(); let buf = '', full = '';
@@ -440,11 +476,11 @@ function montar(root) {
   };
   q('.ia-att').onclick = () => file.click();
   file.onchange = async e => { await addImgs([...e.target.files]); e.target.value = ''; };
-  inp.onpaste = e => { const f = [...e.clipboardData.files].filter(x => x.type.startsWith('image/')); if (f.length) { e.preventDefault(); addImgs(f); } };
+  inp.onpaste = e => { const f = [...e.clipboardData.files]; if (f.length) { e.preventDefault(); addImgs(f); } };
   inp.onkeydown = e => { if (e.key == 'Enter' && !e.shiftKey) { e.preventDefault(); enviar(); } };
   inp.oninput = () => { inp.style.height = 'auto'; inp.style.height = Math.min(inp.scrollHeight, 130) + 'px'; };
   q('.ia-form').onsubmit = e => { e.preventDefault(); enviar(); };
-  imgsBox.onclick = e => { const i = e.target.closest('[data-i]'); if (i) { st.imgs.splice(+i.dataset.i, 1); verImgs(); } };
+  imgsBox.onclick = e => { const i = e.target.closest('[data-i]'); if (i) { st.adj.splice(+i.dataset.i, 1); verImgs(); } };
   sug.onclick = e => { const b = e.target.closest('[data-s]'); if (b) enviar(P().sugerencias[+b.dataset.s]); };
   msgs.onclick = async e => {
     const b = e.target.closest('.ia-cp'); if (!b) return;
