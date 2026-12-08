@@ -215,3 +215,12 @@ dialog .cfg-op{position:relative;display:grid;gap:8px;padding:10px;border:2px so
 #cm{font-size:.9em} #cm.cfg-bad{color:var(--ac)} #cm.cfg-ok{color:var(--ac2)}
 @media(max-width:760px){.cfg-body{grid-template-columns:1fr;padding:16px}.cfg-h,.cfg-f{padding-left:16px;padding-right:16px}.cfg-av{flex-direction:column;align-items:flex-start}}
 @media(max-width:560px){#who{display:none}.usr{padding-left:5px}}
+
+/* Reseñas pendientes agrupadas por empleado */
+.pg{margin-bottom:8px}
+.pg>summary{cursor:pointer;display:flex;align-items:center;gap:8px;padding:6px 4px;list-style:none;user-select:none;border-bottom:1px solid var(--ln)}
+.pg>summary::-webkit-details-marker{display:none}
+.pg>summary::before{content:"▸";color:var(--mut);transition:transform .12s}
+.pg[open]>summary::before{transform:rotate(90deg)}
+.pg>summary:hover{background:var(--bg)}
+.pgn{margin-left:auto;background:var(--ln);color:var(--ink);border-radius:999px;padding:0 .55em;font-size:.8em}
