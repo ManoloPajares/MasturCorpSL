@@ -121,14 +121,34 @@ function verTexto(txt,info,tras){
 
 // ----- Registro en la base de datos («Mis reseñas» / «Reseñas publicadas») -----
 const datosGuardar=()=>({...S,num:S.num.trim()||autoNum,regId:undefined});   // lo que permite reabrirla para editarla
+// ----- ¿Tienes ya esta reseña en «Reseñas pendientes»? (solo cuentan las que añadió el propio empleado) -----
+const normaliza=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ').trim();   // sin mayúsculas, tildes ni espacios sobrantes
+async function appidDeSteam(nombre){   // AppID del juego según Steam (busca por nombre en la función «steam»); null si no se puede
+  try{
+    const {data,error}=await sb.functions.invoke('steam',{body:{search:nombre}});
+    if(error||!data||data.error)return null;
+    const id=data.results?.[0]?.id;
+    return /^\d+$/.test(String(id??''))?String(id):null}
+  catch{return null}}
+async function pendientePropia(juego){   // {id,via:'nombre'|'enlace'} o null
+  const {data,error}=await sb.from('reviews').select('id,game,url').eq('author',me.id)
+    .or('status.is.null,status.neq.publicada').order('created_at',{ascending:true});
+  if(error||!data?.length)return null;
+  const n=normaliza(juego),porNombre=data.find(r=>normaliza(r.game)==n);
+  if(porNombre)return {id:porNombre.id,via:'nombre'};
+  const conEnlace=data.filter(r=>appIdOf(r.url));      // sin nombre coincidente: se compara el enlace de Steam
+  if(!conEnlace.length)return null;
+  const appid=await appidDeSteam(juego);
+  const porEnlace=appid&&conEnlace.find(r=>appIdOf(r.url)==appid);
+  return porEnlace?{id:porEnlace.id,via:'enlace'}:null}
 async function registrar(txt){
   const nf=notaFinal(S),juego=S.juego.trim(),resumen=`«${S.titulo.trim()}»${nf!=null?' — '+nf+'/10':''}`;
   const basica={game:juego,body:resumen,status:'publicada'};
   const completa={...basica,titulo:S.titulo.trim(),numero:S.num.trim()||autoNum,nota:nf,texto:txt,data:datosGuardar(),updated_at:new Date().toISOString()};
-  let pend=null,tomada=false;
-  if(!S.regId){   // ¿hay una reseña pendiente de este juego? Se aprovecha en vez de crear otra
-    const {data:p}=await sb.from('reviews').select('id').ilike('game',juego.replace(/[\\%_]/g,'\\$&')).or('status.is.null,status.neq.publicada').limit(1);
-    pend=p?.[0]?.id||null}
+  let pend=null,tomada=false,via='';
+  if(!S.regId){   // ¿tienes una reseña pendiente de este juego? Se aprovecha en vez de crear otra: así desaparece de «Reseñas pendientes»
+    const m=await pendientePropia(juego);
+    pend=m?.id||null;via=m?.via||''}
   const escribir=fila=>S.regId?sb.from('reviews').update(fila).eq('id',S.regId).select('id')
     :pend?sb.from('reviews').update({...fila,author:me.id}).eq('id',pend).select('id')
     :sb.from('reviews').insert({...fila,author:me.id}).select('id');
@@ -142,7 +162,7 @@ async function registrar(txt){
   if(S.regId&&!r.error&&!r.data?.length){S.regId='';({r,basico}=await intentar())}              // la reseña ya no existía: se crea de nuevo
   if(r.error||!r.data?.length)return 'No se pudo registrar ('+(r.error?.message||'Supabase no permite modificarla')+'). El texto es válido igualmente.';
   const edit=!!S.regId;S.regId=r.data[0].id;guardar();
-  return (edit?'Reseña actualizada en «Mis reseñas».':tomada?'Se ha marcado como publicada la reseña pendiente de este juego (ya está en «Mis reseñas»).':'Registrada en «Mis reseñas» y en «Reseñas publicadas».')
+  return (edit?'Reseña actualizada en «Mis reseñas».':tomada?'Se ha quitado de «Reseñas pendientes» tu reseña de este juego (coincidencia por '+via+') y se ha marcado como publicada (ya está en «Mis reseñas»).':'Registrada en «Mis reseñas» y en «Reseñas publicadas».')
     +(basico?' Aviso: se guardó sin el contenido completo porque falta ejecutar resenas-v2.sql; no podrás editarla desde «Mis reseñas».':'')}
 
 $$('#prev').onclick=()=>{if(validar())verTexto(textoResena(S,autoNum),'',false)};

@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MasturCorp · Ruleta</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/paginas.css">
+<link rel="stylesheet" href="css/ruleta.css">
+</head>
+<body>
+<header>
+  <a class="back" href="index.html"><svg class="ic" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>Panel</a><h2>Ruleta</h2><span class="sp"></span>
+  <small id="estado" class="mut">Conectando…</small>
+</header>
+
+<main id="rl">
+  <section>
+    <div class="rw"><div class="flecha"></div><canvas id="rueda" title="Toca para girar"></canvas></div>
+    <div id="res" class="res"><small class="mut">Cargando…</small></div>
+    <button id="girar" disabled>Girar</button>
+  </section>
+  <aside class="panel">
+    <h3>Opciones</h3>
+    <textarea id="ops" rows="12" placeholder="Escribe una opción por línea" aria-label="Opciones de la ruleta"></textarea>
+    <div class="barra">
+      <small id="cnt" class="mut"></small><span class="sp"></span>
+      <button type="button" class="g" id="mez">Mezclar</button>
+      <button type="button" class="g" id="ord">Ordenar A-Z</button>
+    </div>
+    <small class="mut">Todos los empleados ven esta ruleta en directo y pueden editarla o girarla.</small>
+  </aside>
+</main>
+
+<script src="js/config.js"></script>
+<script src="js/core.js"></script>
+<script src="js/ruleta.js"></script>
+</body>
+</html>

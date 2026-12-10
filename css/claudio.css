@@ -65,3 +65,9 @@
 #chatBtn .nl{position:absolute;top:-7px;right:-5px;box-shadow:0 0 0 2px var(--bg)}
 .ia-fchip{display:inline-flex;align-items:center;gap:.4em;max-width:100%;padding:3px 9px;border:1px solid var(--ln);border-radius:8px;background:var(--bg);font-size:12px;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ia-fchip small{color:var(--mut)}
+
+/* Detener y «trabajando…» */
+.ia-send.ia-stop{background:var(--ac);color:#fff;white-space:nowrap}
+.ia-trab{color:var(--mut)}
+.ia-trab::before{content:"";display:inline-block;width:.8em;height:.8em;margin-right:.5em;vertical-align:-.05em;border:2px solid var(--ln);border-top-color:var(--ac2);border-radius:50%}
+@media(prefers-reduced-motion:no-preference){.ia-trab::before{animation:iaGira .8s linear infinite}@keyframes iaGira{to{transform:rotate(360deg)}}}

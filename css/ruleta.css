@@ -1,0 +1,17 @@
+/* ============ Ruleta ============ */
+#rl{max-width:1100px;margin:0 auto;padding:24px 16px 48px;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:28px;align-items:start}
+.rw{position:relative;width:100%;max-width:560px;aspect-ratio:1;margin:14px auto 0}
+#rueda{display:block;width:100%;height:100%;border-radius:50%;cursor:pointer;will-change:transform;box-shadow:0 24px 44px -22px rgba(var(--sh),.6)}
+.flecha{position:absolute;top:-14px;left:50%;transform:translateX(-50%);z-index:2;width:0;height:0;border-left:16px solid transparent;border-right:16px solid transparent;border-top:34px solid var(--ac);filter:drop-shadow(0 3px 3px rgba(0,0,0,.35))}
+.res{text-align:center;min-height:3.6em;margin:20px 0 10px;font:700 28px Georgia,serif;overflow-wrap:anywhere}
+.res small{display:block;font:13px system-ui,sans-serif;color:var(--mut)}
+#girar{display:block;margin:0 auto;padding:12px 44px;font-size:18px;font-weight:600;border-radius:14px}
+
+.panel{background:var(--sf);border:1px solid var(--ln);border-radius:16px;padding:16px;display:grid;gap:10px}
+.panel h3{font:600 12px system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
+#ops{width:100%;min-height:280px;resize:vertical;background:var(--bg);color:inherit;border:1px solid var(--ln);border-radius:10px;padding:10px 12px;font:inherit;line-height:1.6}
+#ops:read-only{opacity:.65}
+.barra{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.barra button{padding:5px 11px;font-size:13px}
+
+@media(max-width:860px){#rl{grid-template-columns:1fr}}

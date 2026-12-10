@@ -317,14 +317,15 @@ function montar(root) {
       <input type="file" class="ia-file" multiple hidden></form>`;
   const q = s => root.querySelector(s);
   const sel = q('.ia-sel'), msgs = q('.ia-msgs'), sug = q('.ia-sug'), imgsBox = q('.ia-imgs'), inp = q('.ia-in'), sendBtn = q('.ia-send'), file = q('.ia-file');
-  const st = { conv: null, busy: false, adj: [] };
+  const st = { conv: null, busy: false, adj: [], ctrl: null, desde: 0 };   // ctrl: permite detener la respuesta en curso
   const P = () => window.ClaudioPagina;
 
-  const setMsg = (d, role, text, n) => {
+  const setMsg = (d, role, text, n, estado) => {
     if (role == 'user') { d._raw = text; d.innerHTML = esc(text) + (n ? `<small> 📎 ${n} imagen${n == 1 ? '' : 'es'}</small>` : ''); return; }
     const p = separar(text);
     d._raw = p.texto;
-    d.innerHTML = md(p.texto) + (p.pendiente ? '<small class="ia-w">✍️ Preparando los cambios…</small>' : '')
+    const est = estado || (p.pendiente ? 'Preparando los cambios…' : '');
+    d.innerHTML = md(p.texto) + (est ? `<small class="ia-w ia-trab" role="status">${esc(est)}</small>` : '')
       + (p.texto && p.texto != '…' ? '<button type="button" class="g ia-cp">Copiar</button>' : '');
   };
   const add = (role, text, n) => {
@@ -405,15 +406,23 @@ function montar(root) {
     if (u) u.onclick = () => { pg.restaurar(snap); u.replaceWith(Object.assign(document.createElement('small'), { textContent: 'Cambios deshechos ↩' })); };
   };
 
+  // Botón principal: Enviar → Detener (mientras piensa) → Aplicando… (mientras hace los cambios)
+  const boton = fase => {
+    sendBtn.textContent = fase == 'pensando' ? '⏹ Detener' : fase == 'aplicando' ? 'Aplicando…' : 'Enviar';
+    sendBtn.disabled = fase == 'aplicando';
+    sendBtn.classList.toggle('ia-stop', fase == 'pensando');
+  };
+
   const enviar = async (forzado) => {
     const txt = (forzado ?? inp.value).trim();
     if ((!txt && !st.adj.length) || st.busy) return;
-    st.busy = true; sendBtn.disabled = true;
+    st.busy = true; st.desde = Date.now();
+    st.ctrl = new AbortController(); const { signal } = st.ctrl; boton('pensando');
     const adj = st.adj.splice(0); verImgs(); inp.value = ''; inp.style.height = 'auto';
     adj.forEach(a => ADJ_REG.set(a.id, { file: a.file }));
     const notas = adj.map(a => `[Archivo adjunto id=${a.id}: ${a.file.name} (${adjTam(a.file.size)})]`).join('\n');
     const msgTxt = [txt, notas].filter(Boolean).join('\n');
-    let el = null;
+    let el = null, elU = null, full = '', cambios = false;   // cambios: el servidor ya ha modificado algo
     try {
       if (!st.conv) {
         const { data, error } = await sb.from('ai_conversations').insert({ title: (txt || 'Archivo').slice(0, 50) }).select('id').single();
@@ -422,7 +431,7 @@ function montar(root) {
         await lista();
       }
       if (msgs.querySelector(':scope>p')) msgs.innerHTML = '';
-      add('user', msgTxt, 0);
+      elU = add('user', msgTxt, 0);
       el = add('assistant', '…');
       // Lo que Claudio puede leer: imágenes (visión), PDF y archivos de texto. Del resto solo conoce el nombre.
       const textos = [], pdfs = [];
@@ -432,12 +441,13 @@ function montar(root) {
         else if (pdfs.length < 2 && a.file.type == 'application/pdf' && a.file.size <= 5 * 1024 * 1024) pdfs.push({ id: a.id, nombre: a.file.name, data: await adjLeer(a.file) });
       }
       const { data: { session } } = await sb.auth.getSession();
+      signal.throwIfAborted();
       const r = await fetch(URL_ + '/functions/v1/claude', {
-        method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + session.access_token, apikey: KEY },
+        method: 'POST', signal, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + session.access_token, apikey: KEY },
         body: JSON.stringify({ conversation_id: st.conv, message: msgTxt, images: adj.filter(a => a.img).map(a => ({ media_type: 'image/jpeg', data: a.img.split(',')[1] })), textos, pdfs, contexto: contexto() }),
       });
       if (!r.ok || !r.body) { const j = await r.json().catch(() => null); throw new Error(j?.error || 'Error HTTP ' + r.status + (r.status == 404 ? ' (la función «claude» no existe en Supabase)' : '')); }
-      const rd = r.body.getReader(), dec = new TextDecoder(); let buf = '', full = '';
+      const rd = r.body.getReader(), dec = new TextDecoder(); let buf = '';
       for (;;) {
         const { done, value } = await rd.read(); if (done) break;
         buf += dec.decode(value, { stream: true }); let i;
@@ -446,25 +456,44 @@ function montar(root) {
           let ev; try { ev = JSON.parse(l); } catch { continue; }
           if (ev.t == 'd') {
             full += ev.v; const abajo = msgs.scrollHeight - msgs.scrollTop - msgs.clientHeight < 80;
-            setMsg(el, 'assistant', full); if (abajo) msgs.scrollTop = 1e9;   // solo sigue el texto si estás al final
-          } else if (ev.t == 's') { if (!full) setMsg(el, 'assistant', '🔎 ' + ev.v); }   // estado de las herramientas
+            setMsg(el, 'assistant', full, 0, RE_ACC.test(full) ? 'Aplicando cambios…' : ''); if (abajo) msgs.scrollTop = 1e9;   // solo sigue el texto si estás al final
+          } else if (ev.t == 's') { if (ev.cambia) cambios = true; setMsg(el, 'assistant', full || '…', 0, ev.v); }   // estado de las herramientas
           else if (ev.t == 'error') throw new Error(ev.v);
           else if (ev.t == 'tierlist') dispatchEvent(new CustomEvent('claudio:tierlist', { detail: ev.v }));
         }
       }
+      signal.throwIfAborted();                 // si se detuvo, no se aplica nada
+      st.ctrl = null; boton('aplicando');      // a partir de aquí ya no se puede detener (queda «Deshacer»)
       if (!full) setMsg(el, 'assistant', '(sin respuesta)');
       else {
         setMsg(el, 'assistant', full);
         const acc = separar(full).acc;
-        aplicar(el, acc.filter(a => !OPS_GLOBALES.has(a?.op)));     // formulario de la página
-        await globales(el, acc.filter(a => OPS_GLOBALES.has(a?.op)));   // eventos, mensajes, notas...
+        const trab = Object.assign(document.createElement('small'), { className: 'ia-w ia-trab', textContent: 'Aplicando cambios…' });
+        trab.setAttribute('role', 'status');
+        if (acc.length) { el.append(trab); msgs.scrollTop = 1e9; await new Promise(ok => setTimeout(ok, 50)); }   // deja que se pinte
+        try {
+          aplicar(el, acc.filter(a => !OPS_GLOBALES.has(a?.op)));     // formulario de la página
+          await globales(el, acc.filter(a => OPS_GLOBALES.has(a?.op)));   // eventos, mensajes, notas...
+        } finally { trab.remove(); }
         msgs.scrollTop = 1e9;
       }
     } catch (x) {
-      const msg = '⚠️ ' + x.message;
-      if (el) { const prev = el._raw && el._raw != '…' ? el._raw + '\n\n' : ''; setMsg(el, 'assistant', prev + msg); } else alert(x.message);
+      if (signal.aborted) {
+        if (cambios && el) {
+          const prev = separar(full).texto;
+          setMsg(el, 'assistant', (prev ? prev + '\n\n' : '') + '⏹ Detenido. Ojo: ya había empezado a cambiar cosas, revísalas.');
+        } else {
+          // Se retira el intento y se devuelve el mensaje a la caja para corregirlo
+          elU?.remove(); el?.remove();
+          if (!inp.value) inp.value = txt;
+          st.adj.unshift(...adj); verImgs(); inp.oninput();
+        }
+      } else {
+        const msg = '⚠️ ' + x.message;
+        if (el) { const prev = el._raw && el._raw != '…' ? el._raw + '\n\n' : ''; setMsg(el, 'assistant', prev + msg); } else alert(x.message);
+      }
     }
-    st.busy = false; sendBtn.disabled = false; inp.focus();
+    st.ctrl = null; st.busy = false; boton(); inp.focus();
   };
 
   // ----- Eventos -----
@@ -481,7 +510,12 @@ function montar(root) {
   inp.onpaste = e => { const f = [...e.clipboardData.files]; if (f.length) { e.preventDefault(); addImgs(f); } };
   inp.onkeydown = e => { if (e.key == 'Enter' && !e.shiftKey) { e.preventDefault(); enviar(); } };
   inp.oninput = () => { inp.style.height = 'auto'; inp.style.height = Math.min(inp.scrollHeight, 130) + 'px'; };
-  q('.ia-form').onsubmit = e => { e.preventDefault(); enviar(); };
+  q('.ia-form').onsubmit = e => {
+    e.preventDefault();
+    if (!st.ctrl) enviar();
+    else if (Date.now() - st.desde > 500) st.ctrl.abort();   // evita que un doble clic en «Enviar» lo detenga
+  };
+  root.addEventListener('keydown', e => { if (e.key == 'Escape' && st.ctrl) { e.preventDefault(); st.ctrl.abort(); } });
   imgsBox.onclick = e => { const i = e.target.closest('[data-i]'); if (i) { st.adj.splice(+i.dataset.i, 1); verImgs(); } };
   sug.onclick = e => { const b = e.target.closest('[data-s]'); if (b) enviar(P().sugerencias[+b.dataset.s]); };
   msgs.onclick = async e => {
