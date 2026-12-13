@@ -306,6 +306,50 @@ async function globales(el, acc) {
   enl.forEach(e => botonIr(el, e.nombre, e.href));
 }
 
+// ---------- Imágenes generadas por Claudio ----------
+// Claudio escribe [[img:archivo]] en su respuesta; el archivo está en el bucket privado «claudio-imagenes», carpeta = id del empleado.
+const RE_IMG = /\[\[img:([A-Za-z0-9_-]{6,40}\.(?:png|jpe?g|webp|svg))\]\]/g;
+const GEN_URL = new Map();                                   // enlaces firmados (válidos 1 h, se reutilizan 50 min)
+const urlGenCache = f => { const c = GEN_URL.get(f); return c && c.t > Date.now() ? c.u : null; };
+async function urlGen(f, descarga) {
+  const k = f + (descarga ? '|d' : ''), c = GEN_URL.get(k);
+  if (c && c.t > Date.now()) return c.u;
+  if (typeof me === 'undefined' || !me) return null;
+  const { data, error } = await sb.storage.from('claudio-imagenes').createSignedUrl(`${me.id}/${f}`, 3600, descarga ? { download: descarga } : undefined);
+  if (error || !data) return null;
+  GEN_URL.set(k, { u: data.signedUrl, t: Date.now() + 3000e3 }); return data.signedUrl;
+}
+const galeriaHTML = fs => !fs.length ? '' : '<div class="ia-gal">' + fs.map(f => { const u = urlGenCache(f);
+  return `<button type="button" class="ia-gi" data-f="${esc(f)}" title="Ampliar">${u ? `<img src="${esc(u)}" alt="Imagen generada por Claudio">` : '<span class="ia-gph">Cargando imagen…</span>'}</button>`; }).join('') + '</div>';
+function resolverGal(d) {
+  d.querySelectorAll('.ia-gi').forEach(async b => {
+    if (b.querySelector('img')) return;
+    const u = await urlGen(b.dataset.f);
+    if (!b.isConnected) return;
+    if (!u) { b.innerHTML = '<span class="ia-gph">No se pudo cargar la imagen</span>'; return; }
+    const im = new Image(); im.alt = 'Imagen generada por Claudio';
+    im.onload = () => {
+      if (!b.isConnected) return;
+      const c = b.closest('.ia-msgs'), abajo = c && c.scrollHeight - c.scrollTop - c.clientHeight < 500;
+      b.replaceChildren(im); if (abajo) c.scrollTop = 1e9;
+    };
+    im.onerror = () => { if (b.isConnected) b.innerHTML = '<span class="ia-gph">No se pudo cargar la imagen</span>'; };
+    im.src = u;
+  });
+}
+async function verImagen(f) {
+  const u = await urlGen(f);
+  if (!u) return alert('No se pudo abrir la imagen.');
+  const dlg = document.getElementById('dlg'); if (!dlg || dlg.open) return;
+  dlg.classList.add('gen-dlg'); dlg.addEventListener('close', () => dlg.classList.remove('gen-dlg'), { once: true });
+  modal(`<img class="gen-big" src="${esc(u)}" alt="Imagen generada por Claudio"><div class="gen-bar"><b>${esc(f)}</b><button type="button" class="g" id="genDl">Descargar</button></div>`);
+  document.getElementById('genDl').onclick = async () => {
+    const d = await urlGen(f, f);
+    if (!d) return alert('No se pudo descargar la imagen.');
+    const a = document.createElement('a'); a.href = d; a.rel = 'noopener'; document.body.append(a); a.click(); a.remove();
+  };
+}
+
 // ---------- Una instancia de Claudio dentro de un contenedor ----------
 function montar(root) {
   root.classList.add('ia-root');
@@ -322,11 +366,14 @@ function montar(root) {
 
   const setMsg = (d, role, text, n, estado) => {
     if (role == 'user') { d._raw = text; d.innerHTML = esc(text) + (n ? `<small> 📎 ${n} imagen${n == 1 ? '' : 'es'}</small>` : ''); return; }
-    const p = separar(text);
-    d._raw = p.texto;
+    const p = separar(text), gen = [];
+    const limpio = p.texto.replace(RE_IMG, (_, f) => { if (!gen.includes(f)) gen.push(f); return ''; })
+      .replace(/\[\[img:[^\]]*$/, '').replace(/\n{3,}/g, '\n\n').trim();   // también oculta un marcador a medio escribir
+    d._raw = limpio;
     const est = estado || (p.pendiente ? 'Preparando los cambios…' : '');
-    d.innerHTML = md(p.texto) + (est ? `<small class="ia-w ia-trab" role="status">${esc(est)}</small>` : '')
-      + (p.texto && p.texto != '…' ? '<button type="button" class="g ia-cp">Copiar</button>' : '');
+    d.innerHTML = md(limpio) + galeriaHTML(gen) + (est ? `<small class="ia-w ia-trab" role="status">${esc(est)}</small>` : '')
+      + (limpio && limpio != '…' ? '<button type="button" class="g ia-cp">Copiar</button>' : '');
+    if (gen.length) resolverGal(d);
   };
   const add = (role, text, n) => {
     const d = document.createElement('div'); d.className = 'ia-m ' + (role == 'user' ? 'u' : 'a');
@@ -334,7 +381,7 @@ function montar(root) {
   };
   const bienvenida = () => P()?.aplicar
     ? 'Holaaa, soy Claudio 💖 Estoy viendo tu reseña. Puedo corregirla, escribir apartados, añadir o quitar secciones, subirte las puntuaciones… ¡y darte consejos para que sea la mejor! También puedo apuntarte eventos, mandar mensajes por ti o contarte cómo va el ranking. Pídeme lo que quieras.'
-    : 'Holaaa, soy Claudio 💖 Estoy aquí para ayudarte a ser el mejor reseñador. Puedo ayudarte con tus reseñas, buscar juegos en Steam, analizar capturas (📎 o pegando una imagen), apuntar eventos en tu calendario o en el global, mandar mensajes a tus compis por ti, contarte cómo va el ranking, guardar notas o juegos pendientes… ¡pídeme lo que quieras!';
+    : 'Holaaa, soy Claudio 💖 Estoy aquí para ayudarte a ser el mejor reseñador. Puedo ayudarte con tus reseñas, buscar juegos en Steam, analizar capturas (📎 o pegando una imagen), apuntar eventos en tu calendario o en el global, mandar mensajes a tus compis por ti, contarte cómo va el ranking, guardar notas o juegos pendientes, generar imágenes… ¡pídeme lo que quieras!';
   const dibujar = list => {
     msgs.innerHTML = '';
     if (!list.length) msgs.innerHTML = '<p class="mut">' + esc(bienvenida()) + '</p>';
@@ -519,6 +566,7 @@ function montar(root) {
   imgsBox.onclick = e => { const i = e.target.closest('[data-i]'); if (i) { st.adj.splice(+i.dataset.i, 1); verImgs(); } };
   sug.onclick = e => { const b = e.target.closest('[data-s]'); if (b) enviar(P().sugerencias[+b.dataset.s]); };
   msgs.onclick = async e => {
+    const g = e.target.closest('.ia-gi'); if (g) return verImagen(g.dataset.f);
     const b = e.target.closest('.ia-cp'); if (!b) return;
     try { await navigator.clipboard.writeText(b.closest('.ia-m')._raw || ''); b.textContent = 'Copiado ✔'; } catch { b.textContent = 'No se pudo copiar'; }
     setTimeout(() => b.textContent = 'Copiar', 1500);

@@ -1,0 +1,8 @@
+/* Imágenes generadas por Claudio (añadir al final de claudio.css) */
+.ia-m .ia-gal{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.ia-m .ia-gi{padding:0;border:1px solid var(--ln);border-radius:10px;background:var(--bg);color:var(--mut);overflow:hidden;cursor:zoom-in;max-width:100%}
+.ia-m .ia-gi img{display:block;max-width:100%;max-height:320px;width:auto;height:auto}
+.ia-m .ia-gph{display:block;padding:28px 20px;font-size:.85em}
+dialog.gen-dlg[open]{width:min(960px,96vw);padding:14px}
+.gen-big{display:block;max-width:100%;max-height:74vh;margin:0 auto;border-radius:8px;background:var(--bg)}
+.gen-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;overflow-wrap:anywhere}
